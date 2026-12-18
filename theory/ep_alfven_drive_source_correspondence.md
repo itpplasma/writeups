@@ -78,10 +78,14 @@ Growth rate gamma in 1e3 1/s.
 - **Fig. 1b band.** With the ring FLR it lies +9 % (250 keV, gamma 21.4e3 1/s) to -9 % (600 keV) from the mean of the FLR codes [K18, fig. 1b].
 
 - **F0 label.** Labels by a constant of motion lower gamma against F0 at the position: the crossing surface s0 by 5 to 10 %, the orbit average of s by 21 to 24 % (100 to 800 keV). The NOVA-K factor of about two between F0(s) and F0(P_phi) in [K18] points the same way. The participants used F0(s), so that is the model to compare.
-- **ALFVEX against CAS3D-K (0.585 to 0.605).** ALFVEX's ITPA example (`examples/koenies_tae_drive.py` L19-31) does not use the eigenmode. Its mode is a model TAE of two equal Gaussians, m = 10 and 11, of width 0.0425 in r at r = 0.5, at omega = 4.0e5 rad/s, on `circular_torus` with epsilon_B = 0.1. The ratio therefore compares different modes, and is no code deviation. Two parts of it are known:
-  - Trapped orbits, which ALFVEX omits, carry 6 % (100 keV) to 21 % (200 keV) of MILCA's ZOW drive on the eigenmode.
-  - MILCA's ZOW on the eigenmode is 0.78 (150 keV) to 0.92 (200 keV) of CAS3D-K.
-  - ALFVEX's own global solver gives the eigenmode (65.68 kHz on the same file as MILCA, `docs/alfven.md` of MILCA), so a drive on it would close the comparison.
+- **ALFVEX against MILCA on the same eigenmode.** ALFVEX 2.1.0 on its ITPA eigenmode gives 0.78 to 0.86 of MILCA's passing-orbit zero-width growth rate (100 to 400 keV). MILCA's drive on ALFVEX's mode equals that on its own to 6e-4, and the mode energies agree to 7e-4. Two model choices account for the difference:
+  - **Precession.** ALFVEX's resonance `omega = |j iota - k| omega_zeta` leaves out the bounce-averaged drift precession (`drive.py` L221-224). This accounts for 10 to 11 %.
+  - **Gradient weight.** ALFVEX weights the density gradient with the orbit's poloidal harmonic `j` (L226). The toroidal-momentum form uses `N/iota`. This accounts for 3 to 5 %.
+  - **Aligned.** With both choices aligned the codes agree to 5e-4 at 100 keV and 1 % at 400 keV.
+- **ALFVEX against CAS3D-K (0.585 to 0.605).** ALFVEX's ITPA example drives a model mode (`examples/koenies_tae_drive.py` L19-31), omits trapped orbits and the precession, and uses the `j` weight.
+- **CAS3D-K against the other zero-width codes.** Its model (Könies, Mishchenko and Hatzky, AIP Conf. Proc. 1069, 133 (2008), doi:10.1063/1.3033696) averages along field lines with the bounce-averaged drift and keeps the precession. Its Lagrangian `-(M v_par^2 - mu B) xi_perp.kappa + mu B div xi_perp` is the `v_d . E` drive plus `-mu delta B_par`, which is about 2e-3 of the drive on this mode.
+  - **Temperature dependence.** On the full ideal-MHD mode, which matches CAS3D's frequency to its last digit, MILCA's zero-width rate is 0.63 of the CAS3D-K curve at 52 keV and 1.27 at 346 keV. Neither the label choices, the precession, the trapped orbits nor the resolution change this dependence.
+  - **The published curve.** It has a constant slope between 234 and 346 keV, so it interpolates between a few computed points. The factor 1.6 at 52 keV is open.
 - **FLR.** The gyro-ring average lowers gamma by about 37 % at 400 keV, J0 by 28 % (crossing label). The ring differs from J0 through the radial variation of the mode across the Larmor radius and through ring points outside the mode.
 - **Non-perturbative codes** (EUTERPE, ORB5, GYGLES, MEGA, HMGC) include the fast-ion change of the mode, which a perturbative calculation leaves out. MEGA and HMGC rates carry an added T_f-dependent numerical-damping correction [K18 section 4.4.3].
 - **TAEFL/FAR3d.** The drive comes from a fitted closure and the density gradient only, so its deviation is a model property.
