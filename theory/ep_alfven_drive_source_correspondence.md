@@ -3,18 +3,18 @@
 - Question: which model choices make the codes of the ITPA-EP TAE benchmark [K18] (A. Könies et al., Nucl. Fusion 58, 126027 (2018), doi:10.1088/1741-4326/aae4e6) differ, and what the open-source codes do in their source.
 - Case: circular tokamak, R = 10 m, a = 1 m, n = 6 TAE, Maxwellian deuterons with flat T_f = 0 to 800 keV and the published density profile.
 - Sources read on 2026-12-18 at the commits named below. Statements marked [K18] come from the paper, not from source.
-- Symbols: F0 the fast-ion background, v_d the magnetic drift, FOW/ZOW finite/zero orbit width, FLR/ZLR finite/zero Larmor radius, J0 the Bessel gyro-average.
+- Symbols: F0 the fast-ion background, T_f its temperature, v_d the magnetic drift, delta s_dot and delta E_dot the radial velocity and energy change caused by the mode, P the power to the fast ions and W the mode energy (gamma = -P/(2W)), FOW/ZOW finite/zero orbit width, FLR/ZLR finite/zero Larmor radius, J0 the Bessel gyro-average.
 - Relaxation term: `v_d . grad F0` of the unperturbed motion in the equation for delta f. It vanishes when F0 depends only on the constants of motion.
 
 ## The benchmark's F0
 
-[K18, section 4.4.1]: every participating code took F0 as a function of the flux label s at the particle position, not of the toroidal canonical momentum P_phi, and switched the relaxation terms off. NOVA-K found about half the growth rate with an F0(P_phi). With F0(s) at the position and the relaxation term dropped, the linear response along the unperturbed orbit is
+[K18, section 4.4.1]: in every participating code F0 was "a function of the flux label s rather than the toroidal momentum P_phi", and "the terms leading to a relaxation of f0 have been switched off". In a delta-f code this means F0 evaluated at the particle's position, as M3D-C1 does in source (below). NOVA-K found about half the growth rate with an F0(P_phi). With F0(s) at the position and the relaxation term dropped, the linear response along the unperturbed orbit is
 
 ```
 d delta f/dt = -delta s_dot dF0/ds - delta E_dot dF0/dE,
 ```
 
-with `delta s_dot` the radial velocity of the perturbation (E x B and magnetic flutter) and `delta E_dot` the energy exchange `Z e v . delta E`. A perturbative code that labels F0 by a constant of motion (the crossing surface s0, the orbit average of s, or P_phi) solves a different problem. The difference is of the order of the orbit width.
+with `delta s_dot` the radial velocity of the perturbation (E x B and magnetic flutter) and `delta E_dot` the energy exchange `Z e v . delta E`. A perturbative code that labels F0 by a constant of motion (the crossing surface s0, the orbit average of s, or P_phi) solves a different problem. On this case the difference is 5 to 24 % (table below).
 
 ## Codes
 
@@ -44,7 +44,7 @@ with `delta s_dot` the radial velocity of the perturbation (E x B and magnetic f
 ### ALFVEX
 [uwplasma/ALFVEX](https://github.com/uwplasma/ALFVEX) bc012a8cfa35eb1d850e76a16af8727807d59d66, MIT, `src/alfvex/drive.py`.
 - Perturbative, `gamma = -P/(2W)`, L1-5. ZOW, ZLR, passing guiding centres only, L7-8 and L37.
-- F(E, mu, s) with the resonance operator `Q F = dF/dE + j dF/ds/(omega Z e psi')`, L19-23, L226-228. Energy exchange `Z e v_d . E` with E_par = 0, L15.
+- F(E, mu, s) with the resonance operator `Q F = dF/dE + j dF/ds/(omega Z e psi')` for the orbit's poloidal harmonic j, L19-23, L226-228. Energy exchange `Z e v_d . E` with E_par = 0, L15.
 - `docs/comparisons.md` L114-119 reports its ITPA drive as 0.585 to 0.605 of the CAS3D-K ZOW curve between 82 and 191 keV, "unexplained". Its example drives a model mode, not the eigenmode, see below.
 
 ### FAR3d
@@ -71,18 +71,18 @@ MILCA ([itpplasma/milca](https://github.com/itpplasma/milca), `docs/alfven.md`) 
 | FOW, crossing label s0 | 7.91 | 25.8 | 34.4 | 36.7 | 34.2 | 29.6 |
 | FOW, orbit average of s | 6.57 | 21.3 | 28.5 | 30.4 | 28.4 | 24.7 |
 | FOW and ring FLR, F0 at the position | 6.14 | 18.2 | 23.1 | 23.8 | 21.2 | 17.9 |
-| FOW and J0 FLR, s0 | 6.71 | 20.0 | 25.5 | 26.3 | 23.5 | 19.8 |
+| FOW and J0 FLR, crossing label s0 | 6.71 | 20.0 | 25.5 | 26.3 | 23.5 | 19.8 |
 
 Growth rate gamma in 1e3 1/s.
 - **Fig. 1a band.** FOW with F0 at the position lies +11 % to +1 % from the lower edge of the band [K18, fig. 1a] from 300 to 600 keV, and 7 % below that edge at 800 keV.
-- **Fig. 1b band.** With the ring FLR it lies +9 % to -9 % from the mean of the FLR codes [K18, fig. 1b] from 250 to 600 keV.
+- **Fig. 1b band.** With the ring FLR it lies +9 % (250 keV, gamma 21.4e3 1/s) to -9 % (600 keV) from the mean of the FLR codes [K18, fig. 1b].
 
-- **F0 label.** Labels by a constant of motion lower gamma against F0 at the position: the crossing surface s0 by 5 to 10 %, the orbit average of s by 21 to 24 % (100 to 800 keV). A P_phi label puts passing orbits q rho_par R/r away from where they move, which is over a metre here, and collapses the drive. This is consistent with the NOVA-K factor of about two in [K18]. The participants used F0 at the position, so that is the model to compare.
+- **F0 label.** Labels by a constant of motion lower gamma against F0 at the position: the crossing surface s0 by 5 to 10 %, the orbit average of s by 21 to 24 % (100 to 800 keV). The NOVA-K factor of about two between F0(s) and F0(P_phi) in [K18] points the same way. The participants used F0(s), so that is the model to compare.
 - **ALFVEX against CAS3D-K (0.585 to 0.605).** ALFVEX's ITPA example (`examples/koenies_tae_drive.py` L19-31) does not use the eigenmode. Its mode is a model TAE of two equal Gaussians, m = 10 and 11, of width 0.0425 in r at r = 0.5, at omega = 4.0e5 rad/s, on `circular_torus` with epsilon_B = 0.1. The ratio therefore compares different modes, and is no code deviation. Two parts of it are known:
   - Trapped orbits, which ALFVEX omits, carry 6 % (100 keV) to 21 % (200 keV) of MILCA's ZOW drive on the eigenmode.
-  - MILCA's ZOW on the eigenmode is about 0.8 of CAS3D-K at 150 to 200 keV.
+  - MILCA's ZOW on the eigenmode is 0.78 (150 keV) to 0.92 (200 keV) of CAS3D-K.
   - ALFVEX's own global solver gives the eigenmode (65.68 kHz on the same file as MILCA, `docs/alfven.md` of MILCA), so a drive on it would close the comparison.
-- **FLR.** The gyro-ring average lowers gamma by about 37 % at 400 keV, J0 by 28 %. The difference is the radial variation of the mode across the Larmor radius.
+- **FLR.** The gyro-ring average lowers gamma by about 37 % at 400 keV, J0 by 28 % (crossing label). The ring differs from J0 through the radial variation of the mode across the Larmor radius and through ring points outside the mode.
 - **Non-perturbative codes** (EUTERPE, ORB5, GYGLES, MEGA, HMGC) include the fast-ion change of the mode, which a perturbative calculation leaves out. MEGA and HMGC rates carry an added T_f-dependent numerical-damping correction [K18 section 4.4.3].
 - **TAEFL/FAR3d.** The drive comes from a fitted closure and the density gradient only, so its deviation is a model property.
 
