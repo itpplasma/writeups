@@ -46,6 +46,9 @@ sources, for example:
   data with `equilibrium/tc24/build.sh`.
 - [theory/rmp_model_correspondence_plan.md](theory/rmp_model_correspondence_plan.md):
   planned correspondence for RMP models.
+- [theory/ep_alfven_drive_source_correspondence.md](theory/ep_alfven_drive_source_correspondence.md):
+  energetic-ion drive of Alfvén eigenmodes, the models of the open and the
+  ITPA-EP benchmark codes and their deviations on that case.
 
 Generated PDFs and plots are not committed; the sources, scripts and data
 needed to rebuild them are.
